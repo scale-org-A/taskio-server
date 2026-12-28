@@ -1,0 +1,50 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/resources/**/target/
+!**/src/test/resources/**/target/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.classpath
+.project
+.settings/
+.springBeans
+bin/
+
+# Visual Studio Code
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# secrets
+application.properties
+application-*.properties
+application-*.yml
+application-*.yaml
+
+# BUT keep example configs
+!application-example.properties
+!application-example.yml
+!application-example.yaml
+
+# Docker (Local volumes)
+docker-volumes/

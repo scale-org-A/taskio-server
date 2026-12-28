@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: taskio-mysql
+    environment:
+      MYSQL_DATABASE: taskio
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-taskio_root_password}
+      MYSQL_USER: taskio
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-taskio_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - taskio-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: taskio-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - taskio-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskio-app
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/taskio
+      SPRING_DATASOURCE_USERNAME: taskio
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-taskio_password}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-VGhpc0lzYVNlY3JldEtleVRoYXRJc0xvbmdFbm91Z2hUb01lZXRUaGVSZXF1aXJlbWVudE9mMjU2Qml0c0FmdGVyQmFzZTY0RGVjb2RpbmdXaGljaElzTWFuZGF0b3J5Rm9ySFMyNTZBbGdvcml0aG0=}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - taskio-network
+    restart: unless-stopped
+
+networks:
+  taskio-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
